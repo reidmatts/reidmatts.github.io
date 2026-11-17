@@ -437,6 +437,16 @@ runMobileChangelogsMorph();
 // --- 6C. CURATED CHANGELOGS ENGINE (GITHUB COMMIT TIMESTAMPS & 31-DAY FILTER) ---
 const CHANGELOG_ITEMS_SEED = [
     {
+        filename: "PlayerCape.avif",
+        src: "PhotographyMinecraft/Photography/PlayerCape.avif",
+        addedAtMs: 1794924928 * 1000
+    },
+    {
+        filename: "PlayerStudio.avif",
+        src: "PhotographyMinecraft/Photography/PlayerStudio.avif",
+        addedAtMs: 1794924928 * 1000
+    },
+    {
         filename: "birthdayboi.avif",
         src: "PhotographyMinecraft/Photography/birthdayboi.avif",
         addedAtMs: 1792906784 * 1000
@@ -480,6 +490,11 @@ const CHANGELOG_ITEMS_SEED = [
         filename: "2024portraitgirl.avif",
         src: "Photography/2026/2024portraitgirl.avif",
         addedAtMs: 1785331245 * 1000
+    },
+    {
+        filename: "irlights.avif",
+        src: "PhotographyMinecraft/Photography/irlights.avif",
+        addedAtMs: 1783911989 * 1000
     }
 ];
 
@@ -501,7 +516,16 @@ function formatRelativeTime(timestampMs) {
     if (minutes < 1) return "Just now";
     if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
     if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-    return `${days} day${days === 1 ? '' : 's'} ago`;
+    if (days < 30) return `${days} day${days === 1 ? '' : 's'} ago`;
+
+    const months = Math.floor(days / 30);
+    const remDays = days % 30;
+    if (months >= 12) {
+        const years = Math.floor(months / 12);
+        const remMonths = months % 12;
+        return remMonths > 0 ? `${years}y ${remMonths}m ago` : `${years}y ago`;
+    }
+    return remDays > 0 ? `${months}m ${remDays}d ago` : `${months}m ago`;
 }
 
 let isSyncingGitHub = false;
@@ -538,27 +562,11 @@ async function syncGitHubCommitTimestamps() {
     }
 }
 
-function renderChangelogs(triggerNetworkSync = false) {
-    const feedEl = document.getElementById("changelogsFeed");
-    if (!feedEl) return;
-
-    const thirtyOneDaysMs = 31 * 24 * 60 * 60 * 1000;
-    const now = Date.now();
-
-    // Filter curated additions strictly within the past 31 days
-    const recentAdditions = CHANGELOG_ITEMS_SEED
-        .filter(item => (now - item.addedAtMs) <= thirtyOneDaysMs && (now - item.addedAtMs) >= -86400000)
-        .sort((a, b) => b.addedAtMs - a.addedAtMs);
-
-    if (recentAdditions.length === 0) {
-        feedEl.innerHTML = `<div class="changelogs-empty">No new curated additions in the past 31 days.</div>`;
-        return;
-    }
-
-    feedEl.innerHTML = recentAdditions.map((item, idx) => {
-        const collectionLabel = item.collection || getCollectionNameFromSrc(item.src);
-        return `
-        <article class="changelog-card" style="animation-delay: ${idx * 0.08}s;">
+function buildChangelogCardHTML(item, idx, isLegacy = false) {
+    const collectionLabel = item.collection || getCollectionNameFromSrc(item.src);
+    const cardTitle = isLegacy ? "Curated Addition" : "New Curated Image!";
+    return `
+        <article class="changelog-card" style="animation-delay: ${Math.min(idx, 8) * 0.08}s;">
             <div class="changelog-ambient-bleed" style="background-image: url('${item.src}');" aria-hidden="true"></div>
             <div class="changelog-card-surface">
                 <div class="changelog-card-inner">
@@ -567,7 +575,7 @@ function renderChangelogs(triggerNetworkSync = false) {
                     </div>
                     <div class="changelog-body">
                         <div class="changelog-meta-row">
-                            <h3 class="changelog-item-title">New Curated Image!</h3>
+                            <h3 class="changelog-item-title">${cardTitle}</h3>
                             <span class="changelog-time">${formatRelativeTime(item.addedAtMs)}</span>
                         </div>
                         <p class="changelog-desc">Added <span class="changelog-filename">${item.filename}</span> to the curated collection (${collectionLabel})</p>
@@ -575,8 +583,46 @@ function renderChangelogs(triggerNetworkSync = false) {
                 </div>
             </div>
         </article>
-        `;
-    }).join('');
+    `;
+}
+
+function renderChangelogs(triggerNetworkSync = false) {
+    const feedEl = document.getElementById("changelogsFeed");
+    const legacySectionEl = document.getElementById("changelogsLegacySection");
+    const legacyFeedEl = document.getElementById("changelogsLegacyFeed");
+    const legacyCountEl = document.getElementById("legacyChangelogsCount");
+    if (!feedEl) return;
+
+    const thirtyOneDaysMs = 31 * 24 * 60 * 60 * 1000;
+    const oneYearMs = 365 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+
+    // Filter curated additions strictly within the past 31 days
+    const recentAdditions = CHANGELOG_ITEMS_SEED
+        .filter(item => (now - item.addedAtMs) <= thirtyOneDaysMs && (now - item.addedAtMs) >= -86400000)
+        .sort((a, b) => b.addedAtMs - a.addedAtMs);
+
+    // Filter legacy curated additions (older than 31 days, up to 1 year)
+    const legacyAdditions = CHANGELOG_ITEMS_SEED
+        .filter(item => (now - item.addedAtMs) > thirtyOneDaysMs && (now - item.addedAtMs) <= oneYearMs)
+        .sort((a, b) => b.addedAtMs - a.addedAtMs);
+
+    if (recentAdditions.length === 0) {
+        feedEl.innerHTML = `<div class="changelogs-empty">No new curated additions in the past 31 days.</div>`;
+    } else {
+        feedEl.innerHTML = recentAdditions.map((item, idx) => buildChangelogCardHTML(item, idx, false)).join('');
+    }
+
+    if (legacySectionEl && legacyFeedEl) {
+        if (legacyCountEl) legacyCountEl.textContent = legacyAdditions.length;
+        if (legacyAdditions.length === 0) {
+            legacySectionEl.style.display = "none";
+            legacyFeedEl.innerHTML = "";
+        } else {
+            legacySectionEl.style.display = "";
+            legacyFeedEl.innerHTML = legacyAdditions.map((item, idx) => buildChangelogCardHTML(item, idx, true)).join('');
+        }
+    }
 
     if (typeof window.attachModalEvents === "function") {
         window.attachModalEvents();
@@ -591,6 +637,29 @@ function renderChangelogs(triggerNetworkSync = false) {
 
 window.renderChangelogs = renderChangelogs;
 renderChangelogs(true);
+
+const toggleLegacyChangelogsBtn = document.getElementById("toggleLegacyChangelogsBtn");
+const changelogsLegacySection = document.getElementById("changelogsLegacySection");
+const changelogsLegacyDrawer = document.getElementById("changelogsLegacyDrawer");
+
+if (toggleLegacyChangelogsBtn && changelogsLegacySection && changelogsLegacyDrawer) {
+    toggleLegacyChangelogsBtn.addEventListener("click", () => {
+        if (window.triggerHaptic) window.triggerHaptic('ui');
+        const isOpen = changelogsLegacySection.classList.toggle("open");
+        toggleLegacyChangelogsBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        changelogsLegacyDrawer.setAttribute("aria-hidden", isOpen ? "false" : "true");
+
+        if (isOpen) {
+            const legacyCards = changelogsLegacyDrawer.querySelectorAll(".changelog-card");
+            legacyCards.forEach((card, idx) => {
+                card.style.animation = "none";
+                void card.offsetWidth;
+                card.style.animation = "";
+                card.style.animationDelay = `${Math.min(idx, 8) * 0.06}s`;
+            });
+        }
+    });
+}
 
 const refreshChangelogsBtn = document.getElementById("refreshChangelogsBtn");
 if (refreshChangelogsBtn) {

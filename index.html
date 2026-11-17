@@ -450,6 +450,8 @@
             <!-- MINECRAFT PHOTOGRAPHY SECTION -->
             <div id="mc-photo-section" class="content-section hidden-section">
                 <div class="image-grid">
+                    <div class="image-item fixed-order"><img src="PhotographyMinecraft/Photography/PlayerCape.avif" loading="lazy" decoding="async" alt="Player Cape"></div>
+                    <div class="image-item"><img src="PhotographyMinecraft/Photography/PlayerStudio.avif" loading="lazy" decoding="async" alt="Player Studio"></div>
                     <div class="image-item fixed-order"><img src="PhotographyMinecraft/Photography/birthdayboi.avif" loading="lazy" decoding="async" alt="Birthday Boi"></div>
                     <div class="image-item fixed-order"><img src="PhotographyMinecraft/Photography/irlights.avif" loading="lazy" decoding="async" alt="Aluminak Banner"></div>
                     <div class="image-item fixed-order"><img src="PhotographyMinecraft/Photography/SPACESTATION_1.avif" loading="lazy" decoding="async" alt="Space Station 1"></div>
@@ -544,6 +546,29 @@
                         </button>
                     </div>
                     <div id="changelogsFeed" class="changelogs-feed"></div>
+
+                    <!-- LEGACY CURATED ADDITIONS DROPDOWN (PAST 1 YEAR) -->
+                    <div class="changelogs-legacy-section" id="changelogsLegacySection">
+                        <div class="changelogs-legacy-divider-row">
+                            <span class="changelogs-legacy-line" aria-hidden="true"></span>
+                            <button type="button" id="toggleLegacyChangelogsBtn" class="changelogs-legacy-btn" aria-expanded="false" aria-controls="changelogsLegacyDrawer">
+                                <span class="changelogs-legacy-label">Legacy</span>
+                                <span class="changelogs-legacy-count" id="legacyChangelogsCount">0</span>
+                                <svg class="changelogs-legacy-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                            <span class="changelogs-legacy-line" aria-hidden="true"></span>
+                        </div>
+                        <div id="changelogsLegacyDrawer" class="changelogs-legacy-drawer" aria-hidden="true">
+                            <div class="changelogs-legacy-drawer-inner">
+                                <div class="changelogs-legacy-subheader">
+                                    <p class="changelogs-legacy-subtitle">Archived Curated Additions &bull; Past Year</p>
+                                </div>
+                                <div id="changelogsLegacyFeed" class="changelogs-feed changelogs-legacy-feed"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
