@@ -437,6 +437,11 @@ runMobileChangelogsMorph();
 // --- 6C. CURATED CHANGELOGS ENGINE (GITHUB COMMIT TIMESTAMPS & 31-DAY FILTER) ---
 const CHANGELOG_ITEMS_SEED = [
     {
+        filename: "2026-12-03_16.45.21.avif",
+        src: "PhotographyMinecraft/Photography/2026-12-03_16.45.21.avif",
+        addedAtMs: 1796288127 * 1000
+    },
+    {
         filename: "PlayerCape.avif",
         src: "PhotographyMinecraft/Photography/PlayerCape.avif",
         addedAtMs: 1794924928 * 1000
