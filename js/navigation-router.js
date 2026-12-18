@@ -438,17 +438,17 @@ runMobileChangelogsMorph();
 const CHANGELOG_ITEMS_SEED = [
     {
         filename: "REIDSMP.avif",
-        src: "PhotographyMinecraft/Photography/REIDSMP.avif",
+        src: "PhotographyMinecraft/Photography/REIDSMP.avif?v=2",
         addedAtMs: 1797561804 * 1000
     },
     {
         filename: "XMAS2026.avif",
-        src: "PhotographyMinecraft/Photography/XMAS2026.avif",
+        src: "PhotographyMinecraft/Photography/XMAS2026.avif?v=2",
         addedAtMs: 1797561804 * 1000
     },
     {
         filename: "CITY.avif",
-        src: "PhotographyMinecraft/Photography/CITY.avif",
+        src: "PhotographyMinecraft/Photography/CITY.avif?v=2",
         addedAtMs: 1797561804 * 1000
     },
     {

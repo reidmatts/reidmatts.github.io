@@ -1,5 +1,5 @@
-const CODE_CACHE_NAME = 'reid-code-v4';
-const MEDIA_CACHE_NAME = 'reid-media-v1';
+const CODE_CACHE_NAME = 'reid-code-v5';
+const MEDIA_CACHE_NAME = 'reid-media-v2';
 
 const CORE_ASSETS = [
     './',
